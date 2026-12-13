@@ -3,21 +3,16 @@ Transfer learning enables deep neural networks to adapt to new tasks by reusing 
   
 **The research will include:**  
 Until end of November (hopefully):
-- Baseline Implementation: Establish conventional transfer learning baselines using ImageNet-pretrained architectures (e.g., ResNet), including linear probing, partial fine-tuning, and full fine-tuning.
-- Dataset Selection: Evaluate transfer learning on datasets with varying degrees of domain shift, including medical imaging datasets maybe even with limited labeled data and class imbalance.
+- Baseline Implementatino: Build conventional transfer learning baselines unsing ImageNet-pretrained ResNet, including linear probing and partial fine-tuning, maybe some partial fine-tuning.
+- Dataset Selection: Evaluate transfer learning on datasets with varying degrees of domain shift, including medical imaging datasets maybe even with limited labeled data and class imbalance. Start with the Pneumonia dataset.
 - Literature Review: Investigate recent research on representation adaptation in finetuning and efficient finetuning strategies.
-- Paper Reproduction: Reimplement a promising research method and evaluate its performance against established baselines under comparable experimental conditions.
-- Representation Analysis: Examine internal feature representations using methods like linear probing, PCA, Centered Kernel Alignment (CKA) and other diagnostic techniques (depends on what's useful).
-- Write a small little report, a markdown is probably also fine  
+- SpotTune: Reimplmement SpotTune and evaluate performance against the baselines
+- Representation Analysis: Try out some methods to evaluate representation adaptation, with PCA, attached linear classifiers and CKA, see what happens.
+- Write a small little report
 
-From December on:
-- Think of hypotheses explaining observed differences in model behavior evolution of representations and generalization performance.
-- Controlled Experiments & Ablation Studies: Design experiments to test these hypotheses, isolate contributing factors, and investigate the mechanisms behind
-different adaptation strategies.
-
-Stretch Goals:
-- Method Extensions: Explore potential modifications or improvements to the reproduced method based on insights gained from representation analysis.
-- Generalization: Investigate whether experimental findings extend to different model architectures, datasets, and levels of domain shift.
+From December on:  
+- Maybe the gained insight can be used as a basis for investigating an interesting research question. Think of something that could improve the proposed method in SpotTune.
+- Investigate whether findings generalize to different model architectures, datasets, and levels of domain shift.
 
 
 The scope remains intentionally exploratory, allowing research questions, experimental methods, and potential extensions to evolve based on empirical findings. The emphasis is on reproducible experimentation, rigorous evaluation, and hypothesis-driven analysis rather than achieving state-of-the-art classification performance.
