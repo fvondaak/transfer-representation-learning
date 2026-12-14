@@ -3,7 +3,9 @@
 import os
 import sys
 import argparse
+import csv
 from pathlib import Path
+from datetime import datetime
 
 import torch
 import torch.nn as nn
@@ -18,6 +20,7 @@ from utils.training import evaluation
 from math import inf
 
 MODEL_PATH = Path(__file__).parent.parent / "models"
+LOG_PATH = Path(__file__).parent.parent / "logs"
 
 
 def parse_args():
@@ -64,11 +67,33 @@ def train_model(
     device,
     epochs,
     lr_scheduler,
+    *,
+    l1_reg=0.0,
+    test_samples=0,
 ):
     model.to(device)
     best_loss = inf
+    training_steps = 0
+    LOG_PATH.mkdir(parents=True, exist_ok=True)
+    metrics_csv = LOG_PATH / f"last_layer_{datetime.now():%Y%m%d_%H%M%S_%f}.csv"
+    metadata = {
+        "total_samples": len(train_loader.dataset)
+        + len(val_loader.dataset)
+        + test_samples,
+        "train_samples": len(train_loader.dataset),
+        "val_samples": len(val_loader.dataset),
+        "batch_size": train_loader.batch_size,
+        "initial_lr": optimizer.param_groups[0]["lr"],
+        "l2": optimizer.param_groups[0].get("weight_decay", 0.0),
+        "l1": l1_reg,  # Recorded only; L1 regularization is not implemented.
+        "epochs": epochs,
+    }
+    print(f"Metrics CSV: {metrics_csv}")
     for epoch in range(epochs):
         average_loss = 0
+        correct_predictions = 0
+        samples_seen = 0
+        epoch_lr = optimizer.param_groups[0]["lr"]
         os.makedirs(MODEL_PATH, exist_ok=True)
 
         model.eval()
@@ -80,16 +105,39 @@ def train_model(
             optimizer.zero_grad()
             outputs = model(inputs)
             loss = loss_function(outputs, labels)
-            average_loss += loss.item()
+            average_loss += loss.item() * labels.size(0)
+            correct_predictions += (outputs.argmax(dim=1) == labels).sum().item()
+            samples_seen += labels.size(0)
             loss.backward()
             optimizer.step()
+            training_steps += 1
         lr_scheduler.step()
-        average_loss /= len(train_loader)
-        print(f"Training Loss: {average_loss:.4f}")
+        average_loss /= samples_seen
+        train_accuracy = correct_predictions / samples_seen
+        print(
+            f"Training Loss: {average_loss:.4f}, Training Accuracy: {train_accuracy:.3f}"
+        )
         val_loss, val_accuracy = evaluation(model, val_loader, loss_function, device)
         print(
             f"Validation Loss: {val_loss:.4f}, Validation Accuracy: {val_accuracy:.3f}"
         )
+        # Logging
+        row = dict(
+            metadata,
+            epoch=epoch + 1,
+            training_steps=training_steps,
+            lr=epoch_lr,
+            train_loss=average_loss,
+            train_accuracy=train_accuracy,
+            val_loss=val_loss,
+            val_accuracy=val_accuracy,
+        )
+        with metrics_csv.open("a", newline="") as csv_file:
+            writer = csv.DictWriter(csv_file, fieldnames=row.keys())
+            if epoch == 0:
+                writer.writeheader()
+            writer.writerow(row)
+
         if best_loss > val_loss:
             best_loss = val_loss
             print("saving model")
@@ -152,6 +200,8 @@ if __name__ == "__main__":
         device,
         args.epochs,
         lr_scheduler,
+        l1_reg=args.l1_reg,
+        test_samples=len(test_loader.dataset),
     )
     print("Evaluating on test set...")
     model.load_state_dict(
