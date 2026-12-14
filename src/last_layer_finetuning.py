@@ -42,6 +42,9 @@ def parse_args():
     args.add_argument(
         "--batch_size", type=int, default=32, help="Batch size for training."
     )
+    args.add_argument(
+        "--max_samples", type=int, default=None, help="Max amount of samples"
+    )
     return args.parse_args()
 
 
@@ -122,18 +125,21 @@ if __name__ == "__main__":
         transform=transform_without_augmentation(),
         batch_size=args.batch_size,
         shuffle=True,
+        max_samples=args.max_samples,
     )
 
     val_loader = get_val_dataloader(
         transform=transform_without_augmentation(),
         batch_size=args.batch_size,
         shuffle=False,
+        max_samples=args.max_samples,
     )
 
     test_loader = get_test_dataloader(
         transform=transform_without_augmentation(),
         batch_size=args.batch_size,
         shuffle=False,
+        max_samples=args.max_samples,
     )
 
     # Train the model
