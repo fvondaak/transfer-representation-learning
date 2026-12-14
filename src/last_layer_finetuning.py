@@ -69,7 +69,7 @@ def train_model(
     best_loss = inf
     for epoch in range(epochs):
         average_loss = inf
-        os.makedirs(MODEL_PATH / "resnet50_last_layer_finetuned.pth", exist_ok=True)
+        os.makedirs(MODEL_PATH, exist_ok=True)
 
         model.train()
         print(f"Epoch {epoch + 1}")
@@ -79,7 +79,6 @@ def train_model(
             optimizer.zero_grad()
             outputs = model(inputs)
             loss = loss_function(outputs, labels)
-            print(f"Batch Loss: {loss.item():.4f}")
             average_loss += loss.item()
             loss.backward()
             optimizer.step()
