@@ -34,7 +34,7 @@ def parse_args():
         "--num_workers", type=int, default=4, help="Number of workers for data loading."
     )
     args.add_argument(
-        "--l2_reg", type=float, default=0.0, help="L2 regularization strength."
+        "--l2_reg", type=float, default=1e-4, help="L2 regularization strength."
     )
     args.add_argument(
         "--l1_reg", type=float, default=0.0, help="L1 regularization strength."
@@ -88,7 +88,7 @@ def train_model(
         print(f"Training Loss: {average_loss:.4f}")
         val_loss, val_accuracy = evaluation(model, val_loader, loss_function, device)
         print(
-            f"Validation Loss: {val_loss:.4f}, Validation Accuracy: {val_accuracy:.4f}"
+            f"Validation Loss: {val_loss:.4f}, Validation Accuracy: {val_accuracy:.3f}"
         )
         if best_loss > val_loss:
             best_loss = val_loss
