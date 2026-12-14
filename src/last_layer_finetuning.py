@@ -147,3 +147,6 @@ if __name__ == "__main__":
         args.epochs,
         lr_scheduler,
     )
+    print("Evaluating on test set...")
+    test_loss, test_accuracy = evaluation(model, test_loader, loss_function, device)
+    print(f"Test loss: {test_loss}, Test accuracy{test_accuracy}")
