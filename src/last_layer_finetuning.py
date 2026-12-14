@@ -88,6 +88,8 @@ def train_model(
             f"Validation Loss: {val_loss:.4f}, Validation Accuracy: {val_accuracy:.4f}"
         )
         if best_loss > val_loss:
+            best_loss = val_loss
+            print("saving model")
             torch.save(
                 model.state_dict(), MODEL_PATH / "resnet50_last_layer_finetuned.pth"
             )
