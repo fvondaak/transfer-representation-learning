@@ -68,10 +68,11 @@ def train_model(
     model.to(device)
     best_loss = inf
     for epoch in range(epochs):
-        average_loss = inf
+        average_loss = 0
         os.makedirs(MODEL_PATH, exist_ok=True)
 
-        model.train()
+        model.eval()
+        model.fc.train()
         print(f"Epoch {epoch + 1}")
         print(f"Learning Rate: {optimizer.param_groups[0]['lr']:.6f}")
         for inputs, labels in train_loader:
@@ -82,7 +83,7 @@ def train_model(
             average_loss += loss.item()
             loss.backward()
             optimizer.step()
-            lr_scheduler.step()
+        lr_scheduler.step()
         average_loss /= len(train_loader)
         print(f"Training Loss: {average_loss:.4f}")
         val_loss, val_accuracy = evaluation(model, val_loader, loss_function, device)
@@ -131,14 +132,14 @@ if __name__ == "__main__":
         transform=transform_without_augmentation(),
         batch_size=args.batch_size,
         shuffle=False,
-        max_samples=args.max_samples,
+        max_samples=None,
     )
 
     test_loader = get_test_dataloader(
         transform=transform_without_augmentation(),
         batch_size=args.batch_size,
         shuffle=False,
-        max_samples=args.max_samples,
+        max_samples=None,
     )
 
     # Train the model
@@ -153,5 +154,12 @@ if __name__ == "__main__":
         lr_scheduler,
     )
     print("Evaluating on test set...")
+    model.load_state_dict(
+        torch.load(
+            MODEL_PATH / "resnet50_last_layer_finetuned.pth",
+            map_location=device,
+            weights_only=True,
+        )
+    )
     test_loss, test_accuracy = evaluation(model, test_loader, loss_function, device)
     print(f"Test loss: {test_loss}, Test accuracy{test_accuracy}")
